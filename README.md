@@ -187,7 +187,7 @@ flowchart TD
         VectorDB --> Retriever
         Retriever --> TopChunks["관련 법령 조문 & 국세청 해설 청크"]
         TopChunks --> PromptEngine["세무 특화 프롬프트\n(근거 조문/페이지 필수 인용 + 환각 차단)"]
-        PromptEngine --> LLMProvider["LLM 인터페이스 (Gemini 3.8 Flash / 로컬 Ollama)"]
+        PromptEngine --> LLMProvider["LLM 인터페이스 (Gemini 3.8 Flash / Ollama 추후 지원)"]
         LLMProvider --> FastAPI["FastAPI REST 백엔드\n(/api/v1/chat)"]
     end
 
@@ -333,6 +333,7 @@ python tests/benchmark_eval.py
 ## 🚀 9. 향후 고도화 로드맵 (Future Roadmap)
 
 - [ ] **법제처 국가법령정보 Open API 실시간 연동**: `open.law.go.kr` API와 동기화하여 매년 개정되는 세법 조문 자동 갱신 파이프라인 구축 (`src/core/collector.py`)
+- [ ] **로컬 LLM(Ollama) 프로바이더 지원**: 폐쇄망·오프라인 환경에서 구동 가능한 로컬 모델 연동 확장 (`src/llm/client.py`)
 - [ ] **세목 다변화 확장**: 2차 부가가치세(일반/간이과세자), 3차 5월 종합소득세 신고 해설서 데이터셋 추가
 - [ ] **상용 클라우드 배포**: Streamlit Community Cloud 및 Cloud Run 기반 상시 운영 서비스 배포
 

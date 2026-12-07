@@ -43,6 +43,9 @@ class YetaLLMClient:
             else:
                 self.client = None
                 print("ℹ️ GEMINI_API_KEY 미설정 데모 모드")
+        else:
+            self.client = None
+            print(f"ℹ️ 현재 LLM_PROVIDER='{self.provider}'는 추후 지원 예정입니다(현재 gemini 지원). 데모 모드로 동작합니다.")
 
     def generate_response(self, user_prompt: str) -> str:
         """프롬프트를 LLM에 전달하여 답변 텍스트를 생성합니다."""

@@ -187,7 +187,7 @@ flowchart TD
         VectorDB --> Retriever
         Retriever --> TopChunks["Relevant Statutory & Guide Chunks"]
         TopChunks --> PromptEngine["Tax Prompt Engine\n(Strict Citations & Anti-Hallucination)"]
-        PromptEngine --> LLMProvider["LLM Client (Gemini 3.8 Flash / Local Ollama)"]
+        PromptEngine --> LLMProvider["LLM Client (Gemini 3.8 Flash / Ollama Planned)"]
         LLMProvider --> FastAPI["FastAPI REST Backend\n(/api/v1/chat)"]
     end
 
@@ -333,6 +333,7 @@ python tests/benchmark_eval.py
 ## 🚀 9. Future Roadmap
 
 - [ ] **Real-time National Law Open API Integration**: Synchronize with `open.law.go.kr` API to build an automated pipeline for updating amended tax articles (`src/core/collector.py`)
+- [ ] **Local LLM (Ollama) Provider Support**: Extend `src/llm/client.py` to support offline/on-premise models (e.g., EXAONE, Qwen)
 - [ ] **Tax Category Expansion**: Add VAT (General/Simplified) and Comprehensive Income Tax reporting guides
 - [ ] **Production Cloud Deployment**: Permanent hosting on Streamlit Community Cloud and Cloud Run
 
