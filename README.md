@@ -117,7 +117,7 @@ Codex, Claude Desktop이나 Cursor AI에게 "연말정산 전문 검색 도구"�
   }
 }
 ```
-👉 이제 사용중인 LLM에서 "월세 세액공제 한도 얼마야?"라고 물어보면, Claude가 이 도구(`search_yeta_deduction`)를 직접 호출하여 정확한 조문과 함께 답변합니다.
+👉 이제 사용중인 LLM에서 "월세 세액공제 한도 얼마야?"라고 물어보면, AI가 이 도구(`search_tax_guide`)를 직접 호출하여 정확한 조문과 함께 답변합니다.
 
 * **Cursor / VS Code 계열 (코덱스/AI 에디터)**
   * Cursor: Settings → Features → MCP 메뉴에서 + Add New MCP Server 버튼 클릭
@@ -187,7 +187,7 @@ flowchart TD
         VectorDB --> Retriever
         Retriever --> TopChunks["관련 법령 조문 & 국세청 해설 청크"]
         TopChunks --> PromptEngine["세무 특화 프롬프트\n(근거 조문/페이지 필수 인용 + 환각 차단)"]
-        PromptEngine --> LLMProvider["LLM 인터페이스 (Gemini 2.0 Flash / 로컬 Ollama)"]
+        PromptEngine --> LLMProvider["LLM 인터페이스 (Gemini 3.8 Flash / 로컬 Ollama)"]
         LLMProvider --> FastAPI["FastAPI REST 백엔드\n(/api/v1/chat)"]
     end
 
@@ -242,7 +242,7 @@ flowchart TD
 
 ---
 
-## 📂 5. 프로젝트 디렉토리 구조 (실제 파일 트리)
+## 📂 6. 프로젝트 디렉토리 구조 (실제 파일 트리)
 
 ```text
 rag_accounting_project/
@@ -252,7 +252,6 @@ rag_accounting_project/
 │   └── chroma_db/            # 연말정산 ChromaDB 로컬 인덱스
 │
 ├── src/
-│   ├── __init__.py
 │   ├── config.py             # 전역 환경설정 (경로, 모델명, 임계치)
 │   │
 │   ├── core/                 # [연말정산 RAG 코어 엔진]
@@ -264,9 +263,9 @@ rag_accounting_project/
 │   │   └── retriever.py      # 연말정산 Top-K 검색기 (필터 방어 로직)
 │   │
 │   ├── llm/                  # [Any-LLM 생성 모듈]
-│   │   ├── chain.py          # RAG 파이프라인 체인 (검색 -> 프롬프트 -> LLM)
+│   │   ├── chain.py          # RAG 파이프라인 체인 (보안 가드레일 -> 검색 -> 프롬프트 -> LLM)
 │   │   ├── client.py         # Gemini 3.8 Flash 클라이언트 (Any-LLM 인터페이스)
-│   │   └── prompts.py        # 연말정산 전용 근거 인용(Citation) 프롬프트
+│   │   └── prompts.py        # 연말정산 전용 근거 인용(Citation) 및 보안 프롬프트
 │   │
 │   ├── api/                  # [FastAPI 백엔드]
 │   │   ├── main.py           # REST API 서버 (/api/v1/chat, Swagger/ReDoc)
@@ -282,6 +281,7 @@ rag_accounting_project/
 ├── tests/                    # [테스트 및 벤치마크]
 │   ├── test_chunker.py       # 청킹 무결성 단위 테스트 (pytest)
 │   ├── test_retriever.py     # ChromaDB 검색 단위 테스트 (pytest)
+│   ├── test_guardrail.py     # 프롬프트 인젝션 및 주제 이탈 방어 테스트 (pytest)
 │   └── benchmark_eval.py     # 10문항 골든셋 정량 평가 벤치마크 스크립트
 │
 ├── .env.example              # 환경변수 템플릿
@@ -292,7 +292,7 @@ rag_accounting_project/
 
 ---
 
-## 📊 5. 정량적 검색 성능 벤치마크 (Evaluation Benchmark)
+## 📊 7. 정량적 검색 성능 벤치마크 (Evaluation Benchmark)
 
 실제 근로소득 연말정산 빈출 질문 10종(월세, 의료비, 난임시술, 안경, 산후조리원, 맞벌이 부양가족, 교육비, 신용카드 등)의 골든 테스트셋을 구축하고, **로컬 ChromaDB 및 BAAI/bge-m3 기반 Retriever의 검색 품질을 정량 측정**했습니다.
 
@@ -310,7 +310,7 @@ python tests/benchmark_eval.py
 
 ---
 
-## 🛠️ 6. 단계별 구현 계획 (완료)
+## 🛠️ 8. 단계별 구현 계획 (완료)
 
 - [x] **Step 1: 연말정산 데이터 준비 & 청킹 설계**
   - 소득세법 연말정산 핵심 조문 및 2024 연말정산 종합안내 FAQ 수집
@@ -325,12 +325,12 @@ python tests/benchmark_eval.py
   - 실제 대화하며 출처(아코디언)를 확인할 수 있는 웹 챗봇(`app.py`) 완성
   - Codex/Claude/Cursor에서 연말정산 전문 지식 도구로 불러다 쓸 수 있는 FastMCP(`server.py`) 연동 완료
 - [x] **Step 5: 정량 평가 벤치마크 & 단위 테스트 구축 (품질 고도화)**
-  - `pytest` 기반 단위 테스트(`tests/test_chunker.py`, `tests/test_retriever.py`) 구축
+  - `pytest` 기반 단위 테스트(`tests/test_chunker.py`, `tests/test_retriever.py`, `tests/test_guardrail.py`) 구축
   - 골든 테스트셋 10종 대상 정량 벤치마크(`tests/benchmark_eval.py`) 평가 완료 (Hit@1 90%, Hit@3 100%)
 
 ---
 
-## 🚀 7. 향후 고도화 로드맵 (Future Roadmap)
+## 🚀 9. 향후 고도화 로드맵 (Future Roadmap)
 
 - [ ] **법제처 국가법령정보 Open API 실시간 연동**: `open.law.go.kr` API와 동기화하여 매년 개정되는 세법 조문 자동 갱신 파이프라인 구축 (`src/core/collector.py`)
 - [ ] **세목 다변화 확장**: 2차 부가가치세(일반/간이과세자), 3차 5월 종합소득세 신고 해설서 데이터셋 추가

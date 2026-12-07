@@ -117,7 +117,7 @@ Empower Codex, Claude Desktop, or Cursor AI with a dedicated **Year-End Tax Sear
   }
 }
 ```
-👉 When asking questions like *"What is the rent credit limit?"*, the AI automatically calls `search_yeta_deduction` to provide answers with exact statutory references.
+👉 When asking questions like *"What is the rent credit limit?"*, the AI automatically calls `search_tax_guide` to provide answers with exact statutory references.
 
 * **Cursor / VS Code (AI IDEs)**
   * **Cursor**: Go to `Settings` → `Features` → `MCP` → Click `+ Add New MCP Server`
@@ -194,7 +194,7 @@ flowchart TD
     subgraph ServingLayer["3. Multi-Channel Serving (The 'UI')"]
         FastAPI --> WebApp["① Standalone Web Chatbot\n(Streamlit Web App)"]
         FastAPI --> WebWidget["② Embedded Chat Widget\n(src/ui/widget_demo.html)"]
-        FastAPI --> MCP["③ AI IDE / Desktop Tools\n(Codex / Claude Desktop / Cursor용 FastMCP)"]
+        FastAPI --> MCP["③ AI IDE / Desktop Tools\n(FastMCP for Codex / Claude Desktop / Cursor)"]
     end
 ```
 
@@ -242,7 +242,7 @@ flowchart TD
 
 ---
 
-## 📂 5. Project Directory Structure (Actual File Tree)
+## 📂 6. Project Directory Structure (Actual File Tree)
 
 ```text
 rag_accounting_project/
@@ -252,7 +252,6 @@ rag_accounting_project/
 │   └── chroma_db/            # ChromaDB persistent vector index
 │
 ├── src/
-│   ├── __init__.py
 │   ├── config.py             # Global configurations (paths, models, thresholds)
 │   │
 │   ├── core/                 # [Core RAG Engine]
@@ -264,9 +263,9 @@ rag_accounting_project/
 │   │   └── retriever.py      # Top-K dense retriever (filter fallback logic)
 │   │
 │   ├── llm/                  # [Any-LLM Module]
-│   │   ├── chain.py          # RAG pipeline chain (Retrieval -> Prompt -> LLM)
+│   │   ├── chain.py          # RAG pipeline chain (Guardrails -> Retrieval -> Prompt -> LLM)
 │   │   ├── client.py         # Gemini 3.8 Flash client (Any-LLM interface)
-│   │   └── prompts.py        # Strict citation system prompts
+│   │   └── prompts.py        # Strict citation & security system prompts
 │   │
 │   ├── api/                  # [FastAPI Backend]
 │   │   ├── main.py           # REST API entrypoint (/api/v1/chat, Swagger/ReDoc)
@@ -282,6 +281,7 @@ rag_accounting_project/
 ├── tests/                    # [Testing & Benchmarking]
 │   ├── test_chunker.py       # Chunking integrity unit tests (pytest)
 │   ├── test_retriever.py     # ChromaDB retrieval unit tests (pytest)
+│   ├── test_guardrail.py     # Prompt injection & out-of-scope guardrail tests (pytest)
 │   └── benchmark_eval.py     # 10-Question golden testset quantitative benchmark
 │
 ├── .env.example
@@ -292,7 +292,7 @@ rag_accounting_project/
 
 ---
 
-## 📊 5. Quantitative Retrieval Benchmark (Evaluation)
+## 📊 7. Quantitative Retrieval Benchmark (Evaluation)
 
 We established a golden test set of 10 real-world year-end tax questions (Rent, Medical, Infertility, Glasses, Postpartum care, Dual-income dependents, Education, Credit cards) and **quantitatively benchmarked the retrieval precision of our local ChromaDB and BAAI/bge-m3 retriever**.
 
@@ -310,7 +310,7 @@ python tests/benchmark_eval.py
 
 ---
 
-## 🛠️ 6. Implementation Milestones (Completed)
+## 🛠️ 8. Implementation Milestones (Completed)
 
 - [x] **Step 1: Data Preparation & Semantic Chunking**
   - Collected core Income Tax Act articles & 2024 NTS FAQ dataset
@@ -325,12 +325,12 @@ python tests/benchmark_eval.py
   - Built Streamlit chatbot with collapsible citation accordions (`app.py`)
   - Implemented standard MCP tool server for Codex / Cursor / Claude Desktop (`server.py`)
 - [x] **Step 5: Quantitative Benchmark & Unit Testing (Quality Assurance)**
-  - Built `pytest` test suites (`tests/test_chunker.py`, `tests/test_retriever.py`)
+  - Built `pytest` test suites (`tests/test_chunker.py`, `tests/test_retriever.py`, `tests/test_guardrail.py`)
   - Benchmark evaluation completed on 10 golden test cases (`tests/benchmark_eval.py` - Hit@1 90%, Hit@3 100%)
 
 ---
 
-## 🚀 7. Future Roadmap
+## 🚀 9. Future Roadmap
 
 - [ ] **Real-time National Law Open API Integration**: Synchronize with `open.law.go.kr` API to build an automated pipeline for updating amended tax articles (`src/core/collector.py`)
 - [ ] **Tax Category Expansion**: Add VAT (General/Simplified) and Comprehensive Income Tax reporting guides
